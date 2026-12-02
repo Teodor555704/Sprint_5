@@ -1,4 +1,4 @@
-# Общие шаги для тестов: регистрация нового пользователя и вход в аккаунт
+# Общие шаги для тестов: регистрация нового пользователя, вход и выход из аккаунта
 import time
 
 from selenium.webdriver.support.wait import WebDriverWait
@@ -55,4 +55,23 @@ def login(driver, email, password):
         expected_conditions.visibility_of_element_located(
             locators.Locators.MAKE_ORDER_BUTTON
         )
+    )
+
+
+# Выполняет выход: через личный кабинет и кнопку «Выйти»
+def logout(driver):
+    WebDriverWait(driver, 15).until(
+        expected_conditions.element_to_be_clickable(
+            locators.Locators.PERSONAL_ACCOUNT_BUTTON
+        )
+    ).click()
+
+    # Дожидаемся загрузки профиля — только там есть кнопка «Выйти»
+    WebDriverWait(driver, 15).until(
+        expected_conditions.element_to_be_clickable(locators.Locators.LOGOUT_BUTTON)
+    ).click()
+
+    # После выхода возвращаемся на страницу входа
+    WebDriverWait(driver, 15).until(
+        expected_conditions.url_contains("/login")
     )
