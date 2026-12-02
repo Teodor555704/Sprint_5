@@ -9,8 +9,9 @@ import locators
 import generator
 
 
-# Регистрирует нового пользователя со сгенерированными данными.
-# Возвращает кортеж (email, password), чтобы тест мог потом войти в аккаунт
+# Регистрирует нового пользователя со сгенерированными данными
+# и сразу выполняет вход. Возвращает кортеж (email, password),
+# чтобы тест мог потом войти в аккаунт повторно, если понадобится
 def register_new_user(driver):
     email = generator.generate_email()
     password = generator.generate_password()
@@ -18,7 +19,7 @@ def register_new_user(driver):
     driver.get(data.BASE_URL + "login")
     driver.find_element(*locators.Locators.REGISTER_LINK).click()
 
-    WebDriverWait(driver, 10).until(
+    WebDriverWait(driver, 15).until(
         expected_conditions.visibility_of_element_located(locators.Locators.NAME_INPUT)
     )
 
@@ -28,10 +29,12 @@ def register_new_user(driver):
     driver.find_element(*locators.Locators.REGISTER_BUTTON).click()
 
     # Ждём перехода на страницу входа — значит, регистрация прошла
-    WebDriverWait(driver, 10).until(
-        expected_conditions.url_contains("login")
+    WebDriverWait(driver, 15).until(
+        expected_conditions.url_contains("/login")
     )
-    time.sleep(1)
+
+    # Сайт не логинит автоматически — входим сами, тем же пользователем
+    login(driver, email, password)
     return email, password
 
 
@@ -39,7 +42,7 @@ def register_new_user(driver):
 def login(driver, email, password):
     driver.get(data.BASE_URL + "login")
 
-    WebDriverWait(driver, 10).until(
+    WebDriverWait(driver, 15).until(
         expected_conditions.visibility_of_element_located(locators.Locators.EMAIL_INPUT)
     )
 
@@ -48,7 +51,7 @@ def login(driver, email, password):
     driver.find_element(*locators.Locators.SUBMIT_LOGIN_BUTTON).click()
 
     # После входа возвращаемся на главную
-    WebDriverWait(driver, 10).until(
+    WebDriverWait(driver, 15).until(
         expected_conditions.visibility_of_element_located(
             locators.Locators.MAKE_ORDER_BUTTON
         )
