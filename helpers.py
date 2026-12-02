@@ -1,0 +1,55 @@
+# Общие шаги для тестов: регистрация нового пользователя и вход в аккаунт
+import time
+
+from selenium.webdriver.support.wait import WebDriverWait
+from selenium.webdriver.support import expected_conditions
+
+import data
+import locators
+import generator
+
+
+# Регистрирует нового пользователя со сгенерированными данными.
+# Возвращает кортеж (email, password), чтобы тест мог потом войти в аккаунт
+def register_new_user(driver):
+    email = generator.generate_email()
+    password = generator.generate_password()
+
+    driver.get(data.BASE_URL + "login")
+    driver.find_element(*locators.Locators.REGISTER_LINK).click()
+
+    WebDriverWait(driver, 10).until(
+        expected_conditions.visibility_of_element_located(locators.Locators.NAME_INPUT)
+    )
+
+    driver.find_element(*locators.Locators.NAME_INPUT).send_keys(data.USER_NAME)
+    driver.find_element(*locators.Locators.EMAIL_INPUT).send_keys(email)
+    driver.find_element(*locators.Locators.PASSWORD_INPUT).send_keys(password)
+    driver.find_element(*locators.Locators.REGISTER_BUTTON).click()
+
+    # Ждём перехода на страницу входа — значит, регистрация прошла
+    WebDriverWait(driver, 10).until(
+        expected_conditions.url_contains("login")
+    )
+    time.sleep(1)
+    return email, password
+
+
+# Выполняет вход: заполняет форму и нажимает «Войти»
+def login(driver, email, password):
+    driver.get(data.BASE_URL + "login")
+
+    WebDriverWait(driver, 10).until(
+        expected_conditions.visibility_of_element_located(locators.Locators.EMAIL_INPUT)
+    )
+
+    driver.find_element(*locators.Locators.EMAIL_INPUT).send_keys(email)
+    driver.find_element(*locators.Locators.PASSWORD_INPUT).send_keys(password)
+    driver.find_element(*locators.Locators.SUBMIT_LOGIN_BUTTON).click()
+
+    # После входа возвращаемся на главную
+    WebDriverWait(driver, 10).until(
+        expected_conditions.visibility_of_element_located(
+            locators.Locators.MAKE_ORDER_BUTTON
+        )
+    )
