@@ -2,7 +2,7 @@
 import time
 
 from selenium.webdriver.support.wait import WebDriverWait
-from selenium.webdriver.support import expected_conditions
+from selenium.webdriver.support import expected_conditions as EC
 
 import data
 import locators
@@ -11,12 +11,14 @@ import helpers
 
 def _check_tab_switch(driver, tab_locator):
     # Кликаем по вкладке и проверяем, что именно она стала активной
-    tab = driver.find_element(*tab_locator)
+    tab = WebDriverWait(driver, 15).until(
+        EC.element_to_be_clickable(tab_locator)
+    )
     tab.click()
     time.sleep(1)
 
     WebDriverWait(driver, 10).until(
-        expected_conditions.visibility_of_element_located(locators.Locators.ACTIVE_TAB)
+        EC.visibility_of_element_located(locators.Locators.ACTIVE_TAB)
     )
     active_tab_text = driver.find_element(*locators.Locators.ACTIVE_TAB).text
     assert tab.text in active_tab_text
