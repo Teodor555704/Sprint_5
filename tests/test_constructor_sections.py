@@ -14,7 +14,9 @@ def _check_tab_switch(driver, tab_locator):
     tab = WebDriverWait(driver, 15).until(
         EC.element_to_be_clickable(tab_locator)
     )
-    tab.click()
+    # Обычный клик перехватывается перекрывающим слоем шапки,
+    # поэтому кликаем напрямую через JavaScript
+    driver.execute_script("arguments[0].click();", tab)
     time.sleep(1)
 
     WebDriverWait(driver, 10).until(
