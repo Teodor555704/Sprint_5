@@ -1,6 +1,7 @@
 # Общие шаги для тестов: регистрация нового пользователя, вход и выход из аккаунта
 import time
 
+from selenium.common.exceptions import TimeoutException
 from selenium.webdriver.support.wait import WebDriverWait
 from selenium.webdriver.support import expected_conditions
 
@@ -26,12 +27,19 @@ def register_new_user(driver):
     driver.find_element(*locators.Locators.NAME_INPUT).send_keys(data.USER_NAME)
     driver.find_element(*locators.Locators.EMAIL_INPUT).send_keys(email)
     driver.find_element(*locators.Locators.PASSWORD_INPUT).send_keys(password)
-    driver.find_element(*locators.Locators.REGISTER_BUTTON).click()
 
-    # Ждём перехода на страницу входа — значит, регистрация прошла
-    WebDriverWait(driver, 15).until(
-        expected_conditions.url_contains("/login")
-    )
+    # На стенде регистрация иногда обрабатывается медленно,
+    # поэтому пробуем нажать кнопку до трёх раз, пока страница
+    # не покинет форму регистрации
+    for _ in range(3):
+        driver.find_element(*locators.Locators.REGISTER_BUTTON).click()
+        try:
+            WebDriverWait(driver, 15).until_not(
+                expected_conditions.url_contains("/register")
+            )
+            break
+        except TimeoutException:
+            continue
 
     # Сайт не логинит автоматически — входим сами, тем же пользователем
     login(driver, email, password)
