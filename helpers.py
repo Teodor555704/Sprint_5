@@ -1,6 +1,4 @@
 # Общие шаги для тестов: регистрация нового пользователя, вход и выход из аккаунта
-import time
-
 from selenium.common.exceptions import TimeoutException
 from selenium.webdriver.support.wait import WebDriverWait
 from selenium.webdriver.support import expected_conditions

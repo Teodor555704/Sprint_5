@@ -8,5 +8,5 @@ USER_NAME = "Fedor"
 MIN_PASSWORD_LENGTH = 6
 
 # Учётные данные существующего пользователя для тестов входа
-EMAIL = "FedorZaharov58yandex.ru.ру"
-PASSWORD = "FedZak400!@ "
+EMAIL = "FedorZaharov58@yandex.ru"
+PASSWORD = "FedZak400!@"
