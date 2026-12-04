@@ -32,6 +32,12 @@ class Locators:
     # Кнопка «Войти» в форме входа
     SUBMIT_LOGIN_BUTTON = (By.XPATH, "//button[text()='Войти']")
 
+    # Заголовок «Вход» на странице входа
+    LOGIN_PAGE_HEADING = (By.XPATH, "//h2[contains(text(), 'Вход')]")
+
+    # Заголовок «Регистрация» на странице регистрации
+    REGISTER_PAGE_HEADING = (By.XPATH, "//h2[contains(text(), 'Регистрация')]")
+
     # Поле «Имя» в форме регистрации
     NAME_INPUT = (By.XPATH, ".//*[text()='Имя']/following-sibling::input")
 
