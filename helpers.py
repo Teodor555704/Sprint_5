@@ -1,6 +1,5 @@
-# Общие шаги для тестов: регистрация нового пользователя и вход в аккаунт
-import time
-
+# Общие шаги для тестов: регистрация нового пользователя, вход и выход из аккаунта
+from selenium.common.exceptions import TimeoutException
 from selenium.webdriver.support.wait import WebDriverWait
 from selenium.webdriver.support import expected_conditions
 
@@ -9,8 +8,9 @@ import locators
 import generator
 
 
-# Регистрирует нового пользователя со сгенерированными данными.
-# Возвращает кортеж (email, password), чтобы тест мог потом войти в аккаунт
+# Регистрирует нового пользователя со сгенерированными данными
+# и сразу выполняет вход. Возвращает кортеж (email, password),
+# чтобы тест мог потом войти в аккаунт повторно, если понадобится
 def register_new_user(driver):
     email = generator.generate_email()
     password = generator.generate_password()
@@ -18,20 +18,29 @@ def register_new_user(driver):
     driver.get(data.BASE_URL + "login")
     driver.find_element(*locators.Locators.REGISTER_LINK).click()
 
-    WebDriverWait(driver, 10).until(
+    WebDriverWait(driver, 15).until(
         expected_conditions.visibility_of_element_located(locators.Locators.NAME_INPUT)
     )
 
     driver.find_element(*locators.Locators.NAME_INPUT).send_keys(data.USER_NAME)
     driver.find_element(*locators.Locators.EMAIL_INPUT).send_keys(email)
     driver.find_element(*locators.Locators.PASSWORD_INPUT).send_keys(password)
-    driver.find_element(*locators.Locators.REGISTER_BUTTON).click()
 
-    # Ждём перехода на страницу входа — значит, регистрация прошла
-    WebDriverWait(driver, 10).until(
-        expected_conditions.url_contains("login")
-    )
-    time.sleep(1)
+    # На стенде регистрация иногда обрабатывается медленно,
+    # поэтому пробуем нажать кнопку до трёх раз, пока страница
+    # не покинет форму регистрации
+    for _ in range(3):
+        driver.find_element(*locators.Locators.REGISTER_BUTTON).click()
+        try:
+            WebDriverWait(driver, 15).until_not(
+                expected_conditions.url_contains("/register")
+            )
+            break
+        except TimeoutException:
+            continue
+
+    # Сайт не логинит автоматически — входим сами, тем же пользователем
+    login(driver, email, password)
     return email, password
 
 
@@ -39,7 +48,7 @@ def register_new_user(driver):
 def login(driver, email, password):
     driver.get(data.BASE_URL + "login")
 
-    WebDriverWait(driver, 10).until(
+    WebDriverWait(driver, 15).until(
         expected_conditions.visibility_of_element_located(locators.Locators.EMAIL_INPUT)
     )
 
@@ -48,8 +57,27 @@ def login(driver, email, password):
     driver.find_element(*locators.Locators.SUBMIT_LOGIN_BUTTON).click()
 
     # После входа возвращаемся на главную
-    WebDriverWait(driver, 10).until(
+    WebDriverWait(driver, 15).until(
         expected_conditions.visibility_of_element_located(
             locators.Locators.MAKE_ORDER_BUTTON
         )
+    )
+
+
+# Выполняет выход: через личный кабинет и кнопку «Выйти»
+def logout(driver):
+    WebDriverWait(driver, 15).until(
+        expected_conditions.element_to_be_clickable(
+            locators.Locators.PERSONAL_ACCOUNT_BUTTON
+        )
+    ).click()
+
+    # Дожидаемся загрузки профиля — только там есть кнопка «Выйти»
+    WebDriverWait(driver, 15).until(
+        expected_conditions.element_to_be_clickable(locators.Locators.LOGOUT_BUTTON)
+    ).click()
+
+    # После выхода возвращаемся на страницу входа
+    WebDriverWait(driver, 15).until(
+        expected_conditions.url_contains("/login")
     )

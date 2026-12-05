@@ -6,3 +6,7 @@ USER_NAME = "Fedor"
 
 # Минимальная длина пароля по требованиям
 MIN_PASSWORD_LENGTH = 6
+
+# Учётные данные существующего пользователя для тестов входа
+EMAIL = "FedorZaharov58@yandex.ru"
+PASSWORD = "FedZak400!@"

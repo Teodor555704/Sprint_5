@@ -1,37 +1,60 @@
-# Переходы между разделами конструктора: «Булки», «Соусы», «Начинки»
-import time
-
-from selenium.webdriver.support.wait import WebDriverWait
-from selenium.webdriver.support import expected_conditions
+from selenium.webdriver.support import expected_conditions as EC
+from selenium.webdriver.support.ui import WebDriverWait
 
 import data
 import locators
-import helpers
 
 
-def _check_tab_switch(driver, tab_locator):
-    # Кликаем по вкладке и проверяем, что именно она стала активной
-    tab = driver.find_element(*tab_locator)
-    tab.click()
-    time.sleep(1)
+class TestConstructorSections:
+    """Переключение вкладок конструктора: Булки, Соусы, Начинки."""
 
-    WebDriverWait(driver, 10).until(
-        expected_conditions.visibility_of_element_located(locators.Locators.ACTIVE_TAB)
-    )
-    active_tab_text = driver.find_element(*locators.Locators.ACTIVE_TAB).text
-    assert tab.text in active_tab_text
+    def test_switch_to_buns_section(self, driver):
+        # По умолчанию активна вкладка «Булки»,
+        # поэтому сначала уходим на «Соусы», потом возвращаемся
+        driver.get(data.BASE_URL)
 
+        WebDriverWait(driver, 10).until(
+            EC.element_to_be_clickable(locators.Locators.TAB_SAUCES)
+        ).click()
+        WebDriverWait(driver, 10).until(
+            EC.text_to_be_present_in_element(locators.Locators.ACTIVE_TAB, "Соусы")
+        )
 
-def test_switch_to_buns_section(driver):
-    helpers.register_new_user(driver)
-    _check_tab_switch(driver, locators.Locators.TAB_BUNS)
+        WebDriverWait(driver, 10).until(
+            EC.element_to_be_clickable(locators.Locators.TAB_BUNS)
+        ).click()
+        WebDriverWait(driver, 10).until(
+            EC.text_to_be_present_in_element(locators.Locators.ACTIVE_TAB, "Булки")
+        )
 
+        active_tab = driver.find_element(*locators.Locators.ACTIVE_TAB)
+        assert active_tab.text == "Булки"
 
-def test_switch_to_sauces_section(driver):
-    helpers.register_new_user(driver)
-    _check_tab_switch(driver, locators.Locators.TAB_SAUCES)
+    def test_switch_to_sauces_section(self, driver):
+        driver.get(data.BASE_URL)
 
+        WebDriverWait(driver, 10).until(
+            EC.element_to_be_clickable(locators.Locators.TAB_SAUCES)
+        ).click()
+        WebDriverWait(driver, 10).until(
+            EC.text_to_be_present_in_element(locators.Locators.ACTIVE_TAB, "Соусы")
+        )
 
-def test_switch_to_fillings_section(driver):
-    helpers.register_new_user(driver)
-    _check_tab_switch(driver, locators.Locators.TAB_FILLINGS)
+        active_tab = driver.find_element(*locators.Locators.ACTIVE_TAB)
+        assert active_tab.text == "Соусы"
+
+    def test_switch_to_fillings_section(self, driver):
+        driver.get(data.BASE_URL)
+
+        fillings_tab = WebDriverWait(driver, 10).until(
+            EC.element_to_be_clickable(locators.Locators.TAB_FILLINGS)
+        )
+        # Кликаем через JavaScript, чтобы клик не перехватил перекрывающий элемент
+        driver.execute_script("arguments[0].click();", fillings_tab)
+
+        WebDriverWait(driver, 15).until(
+            EC.text_to_be_present_in_element(locators.Locators.ACTIVE_TAB, "Начинки")
+        )
+
+        active_tab = driver.find_element(*locators.Locators.ACTIVE_TAB)
+        assert active_tab.text == "Начинки"
